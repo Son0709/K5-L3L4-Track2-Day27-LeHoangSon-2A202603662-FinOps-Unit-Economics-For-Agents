@@ -26,10 +26,10 @@ Mã sinh viên: 2A202603662
 
 ## Bài 4 · Prompt caching
 
-1. 
-2. 
-3. 
-4. (tuỳ chọn)
+1. Với Sonnet, hit rate hoà vốn là 20.8% (TTL 5 phút, write ×1.25) và 51.3% (TTL 1 giờ, write ×2). Tính từ h = (write − 1)/(write − read) với read = 0.05. TTL 1 giờ đáng trả thêm khi traffic thưa hoặc theo đợt, khoảng cách giữa hai request dùng chung prefix thường dài hơn 5 phút. Khi đó cache 5 phút hết hạn trước lần dùng kế tiếp nên hit rate tụt dưới mức hoà vốn, còn cache 1 giờ giữ được hit rate trên 51.3%. Nếu traffic dày và đều (prefix được dùng lại trong vòng 5 phút) thì TTL 5 phút là đủ và rẻ hơn.
+2. Cache khoá theo toàn bộ prefix tính từ đầu prompt. Khi order ID đứng đầu, prefix thay đổi theo từng đơn nên 8,000 token ổn định đứng sau không còn khớp, chỉ hit khi trùng order ID. Mô phỏng trên 10 request: layout ổn định trước 9 hit/1 miss, layout order ID lên đầu chỉ 2 hit/8 miss. Mỗi lần miss vẫn ghi cache với hệ số ×1.25 trên phần prefix, nên cost còn cao hơn không cache: $0.0254 so với $0.0214 mỗi request (đắt hơn khoảng 19%) khi hit rate bằng 0.
+3. Sau khi cache (hit 80%), output $0.005 trên tổng $0.01004, tức khoảng 50% cost của request. Đòn bẩy tiếp theo là giảm output: giới hạn độ dài câu trả lời (`max_tokens`, prompt yêu cầu ngắn gọn), route tác vụ dễ sang model rẻ hơn bằng cascade như bài 3, hoặc dùng Batch API (giảm 50%) cho request không cần real-time.
+4. (không làm)
 
 ## Bài 5 · Semantic-cache trap
 
