@@ -33,10 +33,19 @@ Mã sinh viên: 2A202603662
 
 ## Bài 5 · Semantic-cache trap
 
-1. 
-2. 
-3. 
-4. (tuỳ chọn)
+1. Ở ngưỡng 0.85 có 8 hit, trong đó 7 là false hit, nên false-hit rate là 87.5% (7/8). Hậu quả với khách hàng: họ nhận câu trả lời của đơn khác. Ví dụ hỏi đơn #48291 nhưng được trả lời trạng thái của đơn #48213, hoặc được báo mã SALE20 dùng được theo câu trả lời của SALE50, hoặc bị lộ thông tin đơn hàng của người khác. Cache trả lời nhanh và $0 nên lỗi này không bị phát hiện.
+2. Ở 0.95 không còn hit nào (0 hit, false-hit rate 0% chỉ vì cache không dùng được nữa), cache mất hết lợi ích. Hai nhóm điểm chồng lên nhau: near-miss cao nhất 0.930 (SALE50/SALE20), trong khi paraphrase cao nhất chỉ 0.924 và nhiều cặp paraphrase chỉ 0.5–0.83. Ở 0.90 vẫn 6 trong 7 hit là false hit. Không ngưỡng nào tách được hai nhóm, vì similarity đo độ giống bề mặt chứ không đo đáp án có còn đúng.
+3. Entity guard đưa false hit về 0 ở mọi ngưỡng đã thử, nhưng chỉ bắt được khác biệt dạng chữ số. Nó sẽ bỏ sót: phủ định ("có" và "không", "được" và "không được"), ngày tháng viết bằng chữ ("mùng ba" và "mùng năm"), số viết bằng chữ, tên sản phẩm/size/màu/thành phố không chứa chữ số ("size M" và "size L"). Nó còn có thể chặn nhầm khi cùng một giá trị viết khác dạng ("48.213" và "48213"). Guard cũng làm hit rate thấp: ở 0.85 chỉ còn 1 hit đúng trong 16 cặp, vì paraphrase của embedding này chỉ đạt 0.5–0.92.
+4. Đã đo với `gemini-embedding-001` trên 16 cặp. Paraphrase tăng điểm nhiều hơn near-miss: paraphrase 0.930–0.996 (trước đó 0.51–0.92), near-miss 0.860–0.950 (trước đó 0.83–0.93). Vì vậy bẫy nhẹ đi về tỉ lệ nhưng không biến mất:
+
+   | Ngưỡng | Hits | False hits | False-hit rate | Với entity guard |
+   |---|---:|---:|---:|---|
+   | 0.80 | 16 | 8 | 50.0% | 8 hit, 0 false |
+   | 0.85 | 16 | 8 | 50.0% | 8 hit, 0 false |
+   | 0.90 | 13 | 5 | 38.5% | 8 hit, 0 false |
+   | 0.95 | 5 | 0 | 0.0% | 5 hit, 0 false |
+
+   Ở ngưỡng 0.85 của `semantic_cache.py`, false-hit rate giảm từ 87.5% xuống 50%, nhưng cả 8 near-miss vẫn bị hit, tức số false hit tuyệt đối không giảm (7 lên 8). Dự đoán trước đó của tôi (bẫy nặng thêm) chỉ đúng một nửa: điểm near-miss có tăng, nhưng paraphrase tăng nhiều hơn. Ngưỡng 0.95 cho 0 false hit, nhưng chỉ hơn một chút: near-miss cao nhất là 0.950 (đơn #55501/#55510) còn paraphrase thấp nhất là 0.930. Hai nhóm vẫn chồng nhau trong khoảng 0.930–0.950, và ngưỡng này làm mất 3/8 paraphrase hợp lệ. Với tập 16 cặp nhỏ, đó là may mắn của tập dữ liệu hơn là một ngưỡng an toàn. Entity guard cho 0 false hit ở mọi ngưỡng và giữ cả 8 paraphrase ở ngưỡng ≤0.90, nên đây vẫn là lớp bảo vệ nên dùng, không thay bằng việc chỉnh ngưỡng.
 
 ## Bài 6 · Log sampling
 
