@@ -49,10 +49,10 @@ Mã sinh viên: 2A202603662
 
 ## Bài 6 · Log sampling
 
-1. 
-2. 
-3. 
-4. 
+1. Đo được: 50,000 log giảm còn 8,538 (giảm 5.9x), giữ đủ 98/98 log ERROR. Thấp hơn "10–100x" vì phần tail sampling giữ 100%: 567 trace (11.3% tổng) thuộc nhóm có WARN/ERROR, chậm hơn 10s hoặc cost > $1, chiếm 5,670 log, tức 66% số log được giữ. Riêng trace bình thường thì giảm 44,330 xuống 2,868 log (khoảng 15.5x). Vì nhóm phải giữ chiếm 11.3% trace, mức giảm tối đa chỉ cỡ 1/0.113 ≈ 8.8x, dù trace bình thường có bỏ hết. Tập giả lập có tỉ lệ bất thường cao hơn hệ thống thật, nơi lỗi thường hiếm hơn nhiều và mức giảm có thể cao hơn. Với 1M log/ngày, 4 KB/log, cost giảm từ $2.10 xuống $0.36 mỗi ngày.
+2. `bucket(trace_id)` là số cố định theo trace, nên cả trace được giữ hoặc bỏ cùng nhau: trace giữ lại có đủ các bước của agent loop, đọc và debug được từ đầu đến cuối. Nếu tung đồng xu riêng cho từng log thì trace bị thủng lỗ chỗ (mất bước giữa, mất tool call), không thể dựng lại luồng chạy, và khoảng 10% log INFO sẽ rải rác ở mọi trace thay vì thành các trace hoàn chỉnh. Ngoài ra dùng chung bucket làm hai mức nằm lồng nhau: trace nằm trong 1% giữ DEBUG thì chắc chắn cũng nằm trong 10% giữ INFO.
+3. Head sampling quyết định giữ hay bỏ ngay khi trace bắt đầu, lúc chưa biết trace sẽ chậm bao lâu hay tốn bao nhiêu. Với tập này có 198 trace chậm hơn 10s hoặc cost > $1 mà không có WARN/ERROR (không bị luật lỗi bắt). Head sampling 10% sẽ giữ khoảng 20 trong số đó và bỏ khoảng 178 (90%). Nó cũng bỏ khoảng 90% trace có lỗi. Đây là đúng những trace đắt và đáng điều tra nhất, nên cần tail sampling: đợi trace kết thúc, biết latency, cost, lỗi rồi mới quyết định.
+4. Không nâng tỉ lệ INFO/DEBUG toàn cục. Thay vào đó: (a) giữ một lượng nhỏ trace bình thường nguyên vẹn với mọi mức log (ví dụ 2% trace), vì pattern cần xem theo cả trace chứ không theo từng log. Trên tập này 2% trace bình thường cho khoảng 890 log, ít hơn 2,868 log hiện tại cho phần bình thường; (b) bật debug có thời hạn theo từng tenant, feature hoặc trace_id khi cần điều tra, tự tắt sau vài giờ; (c) đặt hạn mức số event mỗi giờ cho từng route để không vượt ngân sách. Cost log chủ yếu đến từ index theo event ($1.70/1M event so với $0.40 ingest cho 4 KB/log), nên ngân sách nên tính theo số event.
 
 ## Bài 7 · Cut-validation gate
 
