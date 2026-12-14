@@ -19,10 +19,10 @@ Mã sinh viên: 2A202603662
 
 ## Bài 3 · Routing & cascade theo Pareto
 
-1. 
-2. 
-3. 
-4. 
+1. Chọn ngưỡng 0.6: escalate 17.4%, resolution 90.5% (vừa qua gate 90%), $0.00199/resolved. Baseline gọi thẳng Sonnet là $0.00819/resolved (resolution 98.3%), nên tiết kiệm khoảng 75.6% cost per resolved ticket. Ngưỡng 0.5 chỉ đạt 87.4% nên FAIL. Ngưỡng 0.0–0.3 cho kết quả giống nhau vì confidence thấp nhất trong tập là 0.30, nên không ticket nào bị escalate.
+2. Với human_cost_usd=1.5, ngưỡng tối ưu đổi từ 0.6 sang 1.0 (escalate 100% ticket). Mỗi ticket không giải quyết được giờ tốn $1.50, lớn hơn rất nhiều tiền model (vài phần nghìn đô), nên cost per resolved bị chi phối bởi số ticket thất bại. Tăng ngưỡng làm giảm số ticket sai nên rẻ hơn, và ở ngưỡng 0.6 cost per resolved là $0.159 so với $0.0345 ở ngưỡng 1.0. Đáng chú ý: ngưỡng 1.0 ($0.03454) vẫn đắt hơn Sonnet-only ($0.03413), nên với giả định này cascade không còn đáng dùng.
+3. Cascade đắt hơn gọi thẳng Sonnet ở ngưỡng 1.0 (chưa tính chi phí người): total $8.449 so với $8.047 của Sonnet-only. Confidence tối đa trong tập là 0.99 nên ngưỡng 1.0 escalate 100% ticket. Ticket nào cũng trả cả hai lần call, Haiku (bị bỏ đi) rồi Sonnet, nên tổng cost bằng Sonnet-only cộng thêm tiền Haiku. Ở ngưỡng cao như vậy Haiku chỉ làm tăng chi phí mà không cải thiện kết quả. Khi human_cost=1.5 thì mọi ngưỡng đều đắt hơn Sonnet-only ở cost per resolved.
+4. Cần kiểm thêm: (a) tập eval giả lập, phải thử trên ticket thật có phân bố độ khó và độ dài thật; (b) confidence của Haiku có calibrated không, vì ngưỡng 0.6 chỉ đúng nếu confidence phản ánh đúng khả năng trả lời đúng; (c) resolution rate theo từng nhóm ticket/khách hàng, không chỉ trung bình, và khoảng tin cậy vì 90.5% sát gate 90%; (d) latency, vì ticket escalate phải đợi hai lần call; (e) chi phí người thực tế; (f) drift khi model, giá hoặc dữ liệu đổi; sau đó chạy shadow/canary và theo dõi resolution rate sau khi ship.
 
 ## Bài 4 · Prompt caching
 
