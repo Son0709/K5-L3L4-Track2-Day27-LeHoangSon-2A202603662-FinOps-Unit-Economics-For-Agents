@@ -56,7 +56,7 @@ Mã sinh viên: 2A202603662
 
 ## Bài 7 · Cut-validation gate
 
-1. 
-2. 
-3. 
-4. 
+1. Rẻ nhất là chuyển hết sang Haiku 5.5: $0.00049/resolved, giảm 94% so với baseline $0.00819. Nó bị loại vì eval score chỉ 0.818, vi phạm hai luật: dưới mức tối thiểu 0.90 (`eval_below_min`) và giảm 0.102 so với baseline, vượt mức cho phép 0.02 (`eval_regression`). Latency và TTFT của nó đều tốt (p95 1900 ms và 300 ms), nhưng cost thấp là do trả lời sai nhiều hơn, nên không thể ship.
+2. Scale-to-zero giảm 17% cost (p95 latency 9400 ms, p95 TTFT 8900 ms) vì 2/20 request (10%) dính cold start khoảng 9 giây. Cách giữ phần lớn khoản tiết kiệm: chỉ scale-to-zero trong khung giờ thực sự vắng (ví dụ 0–5 giờ sáng) và giữ tối thiểu 1 replica ấm hoặc scheduled pre-warm trước khi traffic quay lại vào buổi sáng. Có thể thêm fallback: lúc replica đang cold thì route request đầu sang API hosted, replica chạy xong mới nhận traffic. Khi đó tiền tiết kiệm đến từ giờ rất vắng, còn SLO TTFT 800 ms vẫn được giữ.
+3. Ứng viên order ID lên đầu giữ eval 0.92 và latency như baseline, nhưng cost per resolved là $0.0091, tăng 11% so với $0.00819. Layout này làm cache miss gần như mọi request nhưng vẫn trả write premium (bài 4), nên cái "tối ưu" thực ra làm đắt hơn. Nếu gate chỉ kiểm chất lượng và latency thì thay đổi này đã lọt qua, vì mọi chỉ số đều ổn. Kiểm `no_savings` đảm bảo một lần "cắt cost" thật sự cắt được cost. Luật dùng `>=` nên cost bằng baseline cũng fail, vì thay đổi không có lợi thì chỉ thêm rủi ro.
+4. Gắn vào CI cho mọi PR đổi cấu hình router, model ID, ngưỡng cascade hoặc prompt template (vì thứ tự prefix ảnh hưởng cache), và chạy một lần nữa trước khi deploy, với dữ liệu eval cập nhật từ trace thật. Exit code 1 chặn merge. Quyền override cần hạn chế: chỉ chủ sở hữu SLO của dịch vụ (service owner hoặc on-call lead) cùng FinOps mới được override, không để người đề xuất cắt cost tự duyệt. Mỗi lần override phải ghi lý do, thời hạn hết hiệu lực và theo dõi sau khi ship.
