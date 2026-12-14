@@ -13,9 +13,9 @@ Mã sinh viên: 2A202603662
 
 ## Bài 2 · Visibility & attribution
 
-1. 
-2. 
-3. 
+1. Report trả lời: acme tốn nhất với $0.1320 (40.8% spend prod $0.3237), tiếp theo là lawfirm $0.1160 (35.8%), startup_x $0.0487 (15.1%). Nhưng nhóm `(untagged)` là $0.0270 (8.3%), và chênh lệch acme so với lawfirm chỉ là $0.016. Nếu req-012 (không có tenant) thực ra thuộc lawfirm thì lawfirm thành $0.143 và vượt acme. Vậy kết luận "acme tốn nhất" chưa chắc đúng, và spend không gắn tag làm thứ hạng thiếu tin cậy.
+2. Gateway không tin tag do client tự gửi mà tự gán tenant và user_id từ virtual key/API key đã xác thực, vì key đã gắn với team nên không cần client khai. Với tag còn thiếu (feature), gateway chặn (HTTP 400) và trả lỗi nói rõ tag nào thiếu, như `LLMGateway` trong code mẫu. Request hợp lệ không bị chặn nhầm vì tenant, user_id luôn lấy được từ key. Thêm chuẩn hoá `key:value` để loại tag hỏng như `broken-tag` ở req-012.
+3. Bắt đầu bằng showback. Hiện 5.8% spend prod còn thiếu tag bắt buộc, nên chargeback ngay sẽ tính tiền sai và gây tranh chấp hoá đơn. Showback cho các tenant và đội thấy cost của mình trước, trong khi vẫn sửa tag. Rủi ro của showback là không ai bị tính tiền thật nên không có động lực tối ưu, báo cáo dễ bị bỏ qua. Cần đặt ngày chuyển sang chargeback sau khi `untagged_share` về gần 0.
 
 ## Bài 3 · Routing & cascade theo Pareto
 
